@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitAI - Antrenor & Plan Alimentar</title>
+  <style>
+    :root {
+      --bg: #07050f;
+      --card: #100b21;
+      --card-light: #171030;
+      --border: #281b4d;
+      --purple: #6d28d9;
+      --purple-dark: #4c1d95;
+      --purple-hover: #7c3aed;
+      --green: #22c55e;
+      --green-hover: #34d36e;
+      --text: #f3f1f8;
+      --muted: #a298c4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #1b0f3b, var(--bg) 58%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 56px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 880px) {
+      .app {
+        grid-template-columns: 1.2fr 0.8fr;
+        align-items: start;
+      }
+    }
+
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      letter-spacing: 0.5px;
+      color: var(--text);
+    }
+
+    header h1 span {
+      color: var(--green);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.1);
+      font-weight: 600;
+    }
+
+    .btn-nav {
+      width: auto;
+      margin: 0;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+      border: 1px solid #4c2a85;
+      border-radius: 999px;
+    }
+
+    .btn-nav:hover {
+      background: linear-gradient(135deg, var(--purple-hover), var(--purple));
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .card h2 {
+      font-size: 1.12rem;
+      margin-bottom: 14px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b0717;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--green);
+    }
+
+    button {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+      color: white;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s, background 0.2s;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, var(--purple-hover), var(--purple));
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, var(--green), #16a34a);
+      color: #06180c;
+    }
+
+    .btn-green:hover {
+      background: linear-gradient(135deg, var(--green-hover), var(--green));
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: #0b0717;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box .val {
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .stat-box .lbl {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .day-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 12px 0;
+    }
+
+    .day-tab {
+      width: auto;
+      margin: 0;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      background: #0b0717;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .day-tab.active {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: var(--green);
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .day-tab.locked {
+      opacity: 0.48;
+      border-style: dashed;
+    }
+
+    .lock-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(109, 40, 217, 0.16);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      font-size: 0.85rem;
+      color: #e9d5ff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lock-banner button {
+      width: auto;
+      margin: 0;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+    }
+
+    .workout-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .exercise {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0b0717;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .exercise.done {
+      opacity: 0.6;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .exercise.done strong {
+      text-decoration: line-through;
+    }
+
+    .exercise-info {
+      flex: 1;
+    }
+
+    .exercise-info strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .exercise-info small {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .exercise-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-explain {
+      width: auto;
+      margin: 0;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      background: rgba(109, 40, 217, 0.22);
+      color: #d8b4fe;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      border-radius: 8px;
+    }
+
+    .btn-explain:hover {
+      background: var(--purple);
+      color: white;
+    }
+
+    .exercise input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    /* Chat */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      height: 540px;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      max-width: 88%;
+      white-space: pre-wrap;
+    }
+
+    .msg.ai {
+      background: #0b0717;
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      color: var(--text);
+    }
+
+    .msg.user {
+      background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+      color: white;
+      align-self: flex-end;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+    }
+
+    .chat-input-row button {
+      width: auto;
+      margin-top: 0;
+      padding: 10px 16px;
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      font-size: 0.76rem;
+      background: #0b0717;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      width: auto;
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .chip:hover {
+      border-color: var(--green);
+      color: var(--green);
+      background: #140c29;
+    }
+
+    /* Plan Alimentar */
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .macro-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .macro-box {
+      background: #0b0717;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .macro-box strong {
+      display: block;
+      font-size: 1.2rem;
+      color: var(--green);
+    }
+
+    .macro-box span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .meals-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 760px) {
+      .meals-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .meal-card {
+      background: #0b0717;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .meal-card h4 {
+      color: var(--green);
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .meal-card p {
+      font-size: 0.87rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .meal-card small {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .ai-meal-box {
+      margin-top: 14px;
+      background: #0b0717;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+      display: none;
+      white-space: pre-wrap;
+      font-size: 0.89rem;
+      line-height: 1.5;
+    }
+
+    /* Subscripții */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .pricing-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .plan-card {
+      background: #0b0717;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .plan-card.popular {
+      border-color: var(--green);
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.14);
+    }
+
+    .plan-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #06180c;
+      background: var(--green);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      width: fit-content;
+    }
+
+    .plan-price {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 6px 0 12px;
+    }
+
+    .plan-price span {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .plan-features {
+      list-style: none;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .plan-features li::before {
+      content: "✓ ";
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    /* Modal Explicație */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 2, 10, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 600px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-close {
+      width: auto;
+      margin: 0;
+      padding: 6px 12px;
+      background: #1b1236;
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    .explain-block {
+      background: #0b0717;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .explain-block h4 {
+      color: var(--green);
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .explain-block p, .explain-block li {
+      font-size: 0.88rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .explain-block ul, .explain-block ol {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>FIT<span>AI</span> Coach</h1>
+      <div class="header-actions">
+        <div class="badge" id="activePlanBadge">Plan: Gratuit</div>
+        <button class="btn-nav" onclick="scrollToSection('mealSection')">Plan Alimentar</button>
+        <button class="btn-nav" onclick="scrollToSection('pricingSection')">Abonamente</button>
+      </div>
+    </header>
+
+    <!-- Stânga: Profil & Plan Antrenament -->
+    <section class="card">
+      <h2>1. Profil & Generator de Antrenament</h2>
+      <div class="grid-2">
+        <div>
+          <label for="weight">Greutate (kg)</label>
+          <input type="number" id="weight" value="68" min="35" max="200" oninput="updateNutritionTargets()" />
+        </div>
+        <div>
+          <label for="height">Înălțime (cm)</label>
+          <input type="number" id="height" value="182" min="130" max="225" oninput="updateNutritionTargets()" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="equipment">Echipament disponibil</label>
+          <select id="equipment">
+            <option value="acasa">Acasă (fără echipament)</option>
+            <option value="gantere">Acasă / Sală (cu gantere)</option>
+            <option value="sala">Abonament la sală</option>
+          </select>
+        </div>
+        <div>
+          <label for="days">Zile / săptămână</label>
+          <select id="days">
+            <option value="3">3 zile (Full Body)</option>
+            <option value="4">4 zile (Upper / Lower)</option>
+            <option value="5">5 zile (Push / Pull / Legs + Mix)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-green" onclick="generatePlan()">Generează Antrenamentul</button>
+
+      <div class="stats" id="stats">
+        <div class="stat-box">
+          <div class="val" id="proteinVal">122 g</div>
+          <div class="lbl">Proteine / zi (masă musculară)</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="progressVal">0%</div>
+          <div class="lbl">Progres ziua selectată</div>
+        </div>
+      </div>
+
+      <div id="planContainer">
+        <p style="color: var(--muted); font-size: 0.9rem; margin-top: 10px;">
+          Apasă pe „Generează Antrenamentul” pentru a primi programul. Pe planul <strong>Gratuit</strong> ai acces doar la <strong>Ziua 1</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Dreapta: Asistent AI -->
+    <section class="card chat-box">
+      <h2>2. Asistent AI</h2>
+      <div class="quick-prompts">
+        <button class="chip" onclick="quickAsk('Ce să mănânc pentru proteine?')">Proteine simple</button>
+        <button class="chip" onclick="quickAsk('Mă dor încheieturile la flotări')">Dureri la flotări</button>
+        <button class="chip" onclick="quickAsk('Câtă pauză fac între serii?')">Pauză între serii</button>
+      </div>
+      <div class="messages" id="messages">
+        <div class="msg ai">
+          Salut! Sunt antrenorul tău AI pentru începători. Generează-ți antrenamentul și planul alimentar, apasă „Explicație” la orice exercițiu sau întreabă-mă orice aici.
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Întreabă antrenorul AI..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="btn-green" onclick="sendMessage()">Trimite</button>
+      </div>
+    </section>
+
+    <!-- Plan Alimentar -->
+    <section class="card full-width" id="mealSection">
+      <h2>3. Plan Alimentar pentru Creștere Musculară (De la Zero)</h2>
+      <p style="font-size: 0.88rem; color: var(--muted);">
+        Valorile de mai jos se calculează automat după greutatea și înălțimea ta. Generarea de variante noi de meniu prin AI este disponibilă pe planurile <strong>Pro</strong> și <strong>Elite AI</strong>.
+      </p>
+
+      <div class="macro-bar">
+        <div class="macro-box">
+          <strong id="mealCalories">~2650 kcal</strong>
+          <span>Calorii orientative / zi</span>
+        </div>
+        <div class="macro-box">
+          <strong id="mealProtein">122 g</strong>
+          <span>Proteine / zi</span>
+        </div>
+        <div class="macro-box">
+          <strong id="mealCarbs">~310 g</strong>
+          <span>Carbohidrați / zi (energie)</span>
+        </div>
+      </div>
+
+      <div class="meals-grid">
+        <div class="meal-card">
+          <h4>Masa 1 — Mic dejun (~600 kcal · ~30g proteină)</h4>
+          <p>3–4 ouă întregi (omletă sau fierte) + 70–80 g fulgi de ovăz cu lapte/băutură vegetală + o banană.</p>
+          <small>Sfat: Bun pentru energie dimineața și aport rapid de proteine.</small>
+        </div>
+
+        <div class="meal-card">
+          <h4>Masa 2 — Prânz (~800 kcal · ~45g proteină)</h4>
+          <p>150–180 g piept de pui, curcan sau carne slabă / pește + 100–120 g orez, cartofi sau paste (cântărite crud) + legume.</p>
+          <small>Sfat: Adaugă 1 lingură ulei de măsline pentru calorii sănătoase.</small>
+        </div>
+
+        <div class="meal-card">
+          <h4>Masa 3 — Gustare / După antrenament (~550 kcal · ~30g proteină)</h4>
+          <p>200–250 g brânză de vaci / iaurt grecesc (sau shake proteic) + o mână de nuci/migdale sau 2 felii pâine integrală.</p>
+          <small>Sfat: Utilă mai ales în zilele de antrenament pentru refacere.</small>
+        </div>
+
+        <div class="meal-card">
+          <h4>Masa 4 — Cină (~700 kcal · ~35g proteină)</h4>
+          <p>150 g carne, ton sau tofu/linte + cartofi copți / piure / orez + salată verde sau legume la cuptor.</p>
+          <small>Sfat: Nu sări peste cină — refacerea musculară are loc în somn.</small>
+        </div>
+      </div>
+
+      <button class="btn-green" style="margin-top: 16px;" onclick="generateAIMealPlan()">
+        Generează o variantă nouă de meniu cu AI (Pro / Elite)
+      </button>
+
+      <div class="ai-meal-box" id="aiMealBox"></div>
+    </section>
+
+    <!-- Subscripții -->
+    <section class="card full-width" id="pricingSection">
+      <h2>4. Alege-ți Abonamentul</h2>
+      <p style="font-size: 0.88rem; color: var(--muted);">
+        Planul <strong>Gratuit</strong> oferă doar <strong>Ziua 1</strong> de început și 5 mesaje AI/zi. Fă upgrade pentru toate zilele, meniuri AI și chat nelimitat.
+      </p>
+
+      <div class="pricing-grid">
+        <div class="plan-card">
+          <div>
+            <h3>Gratuit</h3>
+            <div class="plan-price">0 lei <span>/ lună</span></div>
+            <ul class="plan-features">
+              <li>Doar <strong>Ziua 1</strong> de început</li>
+              <li>Explicații de bază la exerciții</li>
+              <li>Meniu alimentar standard</li>
+              <li>Până la 5 mesaje AI / zi</li>
+            </ul>
+          </div>
+          <button onclick="selectGratuit()">Folosește Gratuit</button>
+        </div>
+
+        <div class="plan-card popular">
+          <div>
+            <div class="plan-tag">Cel mai popular</div>
+            <h3>Pro</h3>
+            <div class="plan-price">29 lei <span>/ lună</span></div>
+            <ul class="plan-features">
+              <li><strong>Toate zilele</strong> (Full Body, Upper/Lower, PPL)</li>
+              <li>Toate echipamentele (Acasă, Gantere, Sală)</li>
+              <li>Asistent AI nelimitat</li>
+              <li>Variante de meniu generate prin AI</li>
+            </ul>
+          </div>
+          <button class="btn-green" onclick="startCheckout('Pro')">Plătește și Activează Pro</button>
+        </div>
+
+        <div class="plan-card">
+          <div>
+            <h3>Elite AI</h3>
+            <div class="plan-price">59 lei <span>/ lună</span></div>
+            <ul class="plan-features">
+              <li>Tot ce include planul Pro</li>
+              <li>Ajustare alimentație & antrenament prin AI</li>
+              <li>Liste de cumpărături rapide</li>
+              <li>Suport prioritar de la antrenor AI</li>
+            </ul>
+          </div>
+          <button onclick="startCheckout('Elite AI')">Plătește și Activează Elite</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Explicație Exercițiu -->
+  <div class="modal-backdrop" id="explainModal" onclick="if(event.target===this) closeExplain()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="explainTitle">Explicație exercițiu</h3>
+        <button class="modal-close" onclick="closeExplain()">Închide ✕</button>
+      </div>
+      <div id="explainBody"></div>
+    </div>
+  </div>
+
+  <!-- Încarcă biblioteca extinsă de exerciții -->
+  <script src="exercises.js"></script>
+
+  <script>
+    const API_KEY = "AQ.Ab8RN6KcLM2xfNUwYiJFdJc52FpOhu6wYxusoCTVrsOig23wAA";
+
+    // Stripe Payment Links (Sandbox / Test)
+    const STRIPE_PRO_LINK = "https://buy.stripe.com/test_6oU8wJ1jLa4L5j473ebAs00";
+    const STRIPE_ELITE_LINK = "https://buy.stripe.com/test_fZuaER5A1ccT3aWfzKbAs01";
+
+    const FREE_DAILY_AI_LIMIT = 5;
+
+    const FALLBACK_MEAL_PLANS = [
+      `Varianta 1 — Rapidă și accesibilă:
+• Mic dejun: 3 ouă fierte sau omletă + 75 g fulgi de ovăz cu lapte + 1 banană.
+• Prânz: 160 g piept de pui la grătar/cuptor + 110 g orez (cântărit crud) + salată de legume + 1 lingură ulei de măsline.
+• Gustare: 200 g brânză de vaci / iaurt grecesc + 2 felii pâine integrală.
+• Cină: 160 g curcan sau pește + 250–300 g cartofi la cuptor + legume verzi.`,
+
+      `Varianta 2 — Cu ton, brânză cottage și linte:
+• Mic dejun: 4 albușuri + 2 ouă întregi + 70 g ovăz + câteva nuci.
+• Prânz: 1 conservă ton în suc propriu / apă (scursă) + 110 g paste integrale + sos de roșii și legume.
+• Gustare: 200 g brânză cottage / iaurt grecesc + 1 măr.
+• Cină: 150 g carne slabă sau linte fiartă + 100 g orez/cușcuș + salată.`
+    ];
+    let fallbackMealIndex = 0;
+
+    const EXERCISE_GUIDES = {
+      "Genuflexiuni libere (Squats)": {
+        focus: "Cvadriceps, fesieri și trunchi",
+        steps: [
+          "Stai cu picioarele depărtate la lățimea umerilor, vârfurile ușor spre exterior.",
+          "Împinge bazinul în spate și îndoaie genunchii controlat până cobori confortabil (ideal cel puțin paralel cu solul).",
+          "Împinge în podea prin toată talpa, în special călcâie, ca să revii în poziția inițială fără să blochezi brusc genunchii."
+        ],
+        mistakes: [
+          "Genunchii care se apropie mult spre interior în timpul coborârii.",
+          "Rotunjirea excesivă a spatelui inferior sau ridicarea călcâielor de pe sol."
+        ]
+      },
+      "Flotări clasice (sau în genunchi)": {
+        focus: "Piept, tricepsi și partea frontală a umerilor",
+        steps: [
+          "Așază palmele puțin mai larg decât lățimea umerilor, cu corpul în linie dreaptă din cap până la călcâie (sau genunchi).",
+          "Coboară pieptul spre podea controlat, ținând coatele la ~45° față de trunchi.",
+          "Împinge ferm înapoi sus, menținând abdomenul încordat."
+        ],
+        mistakes: [
+          "Lăsarea bazinului să atârne sau ridicarea fundului prea sus.",
+          "Desfacerea coatelor în lateral la 90°, ceea ce pune stres pe umeri."
+        ]
+      },
+      "Podul fundului (Glute Bridges)": {
+        focus: "Fesieri și partea posterioară a coapsei",
+        steps: [
+          "Întinde-te pe spate cu genunchii îndoiți și tălpile pe sol, la lățimea bazinului.",
+          "Încordă fesierii și ridică bazinul până când trunchiul și coapsele formează o linie dreaptă.",
+          "Menține 1 secundă sus, apoi coboară controlat."
+        ],
+        mistakes: [
+          "Arcuirea exagerată a zonei lombare în loc să lucrezi din fesieri."
+        ]
+      },
+      "Superman (extensii spate)": {
+        focus: "Erectorii spinali și zona lombară/spate",
+        steps: [
+          "Stai întins pe burtă cu brațele întinse în față și picioarele întinse.",
+          "Ridică simultan brațele, pieptul și picioarele la câțiva centimetri de sol, fără smucituri.",
+          "Ține 1–2 secunde sus, apoi coboară lent."
+        ],
+        mistakes: [
+          "Ridicarea bruscă a gâtului și privirea mult în sus, ceea ce tensionează ceafa."
+        ]
+      },
+      "Planșă (Plank)": {
+        focus: "Abdomen profund și stabilitatea trunchiului",
+        steps: [
+          "Sprijină-te pe antebrațe (coatele sub umeri) și pe vârfurile picioarelor.",
+          "Strânge ușor fesierii și abdomenul astfel încât spatele să fie drept, nu lăsat sau ridicat.",
+          "Respiră calm și menține poziția pe durata indicată."
+        ],
+        mistakes: [
+          "Coborârea șoldurilor și resimțirea tensiunii doar în partea de jos a spatelui."
+        ]
+      }
+    };
+
+    let currentDaysMap = null;
+    let activeDayName = null;
+
+    (function handlePaymentReturn() {
+      const params = new URLSearchParams(window.location.search);
+      const paid = params.get("paid");
+      if (paid === "pro") {
+        localStorage.setItem("fitai_plan", "Pro");
+      } else if (paid === "elite") {
+        localStorage.setItem("fitai_plan", "Elite AI");
+      }
+    })();
+
+    function getActivePlan() {
+      const p = localStorage.getItem("fitai_plan");
+      if (p === "Pro" || p === "Elite AI") return p;
+      return "Gratuit";
+    }
+
+    function isPaidPlan() {
+      const plan = getActivePlan();
+      return plan === "Pro" || plan === "Elite AI";
+    }
+
+    function refreshPlanUI() {
+      const plan = getActivePlan();
+      document.getElementById("activePlanBadge").innerText = `Plan: ${plan}`;
+    }
+
+    refreshPlanUI();
+    updateNutritionTargets();
+
+    function scrollToSection(id) {
+      document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+    }
+
+    function selectGratuit() {
+      localStorage.setItem("fitai_plan", "Gratuit");
+      refreshPlanUI();
+      if (currentDaysMap) {
+        generatePlan();
+      }
+      addMessage("Ai trecut pe planul Gratuit: ai acces doar la Ziua 1 și la 5 mesaje AI/zi.", "ai");
+    }
+
+    function startCheckout(tier) {
+      const link = tier === "Pro" ? STRIPE_PRO_LINK : STRIPE_ELITE_LINK;
+      if (link && link.startsWith("http")) {
+        window.location.href = link;
+        return;
+      }
+      scrollToSection("pricingSection");
+      addMessage("Link-ul de plată Stripe nu este configurat pentru acest plan.", "ai");
+    }
+
+    function updateNutritionTargets() {
+      const weight = parseFloat(document.getElementById("weight").value) || 68;
+      const height = parseFloat(document.getElementById("height").value) || 182;
+
+      const protein = Math.round(weight * 1.8);
+      const heightFactor = (height - 170) * 8;
+      const calories = Math.round((weight * 36 + heightFactor + 250) / 50) * 50;
+      const proteinKcal = protein * 4;
+      const fatKcal = Math.round(weight * 0.9) * 9;
+      const carbs = Math.max(120, Math.round((calories - proteinKcal - fatKcal) / 4));
+
+      document.getElementById("proteinVal").innerText = `${protein} g`;
+      document.getElementById("mealProtein").innerText = `${protein} g`;
+      document.getElementById("mealCalories").innerText = `~${calories} kcal`;
+      document.getElementById("mealCarbs").innerText = `~${carbs} g`;
+    }
+
+    function generatePlan() {
+      if (typeof WORKOUT_LIBRARY === "undefined") {
+        document.getElementById("planContainer").innerHTML =
+          `<p style="color:#f87171;">Nu s-a încărcat fișierul exercises.js. Verifică să fie în același folder cu index.html.</p>`;
+        return;
+      }
+
+      updateNutritionTargets();
+
+      const paid = isPaidPlan();
+      const equipment = paid ? document.getElementById("equipment").value : "acasa";
+      const daysCount = paid ? document.getElementById("days").value : "3";
+
+      const split = WORKOUT_LIBRARY[equipment].splits[daysCount];
+      currentDaysMap = split.days;
+      const dayNames = Object.keys(currentDaysMap);
+      activeDayName = dayNames[0];
+
+      renderPlanView(split.name, dayNames, paid);
+    }
+
+    function renderPlanView(splitName, dayNames, paid) {
+      const container = document.getElementById("planContainer");
+
+      let tabsHtml = `<div class="day-tabs">`;
+      dayNames.forEach((day, idx) => {
+        const isLocked = !paid && idx > 0;
+        const isActive = day === activeDayName ? "active" : "";
+        const lockedClass = isLocked ? "locked" : "";
+        const label = isLocked ? `🔒 ${day}` : day;
+        tabsHtml += `<button class="day-tab ${isActive} ${lockedClass}" onclick="selectDay('${day.replace(/'/g, "\\'")}', '${splitName.replace(/'/g, "\\'")}', ${idx})">${label}</button>`;
+      });
+      tabsHtml += `</div>`;
+
+      let lockBannerHtml = "";
+      if (!paid) {
+        lockBannerHtml = `
+          <div class="lock-banner">
+            <span><strong>Plan Gratuit:</strong> ai deblocat doar <strong>Ziua 1</strong>. Restul zilelor și echipamentelor sunt în planurile Pro / Elite.</span>
+            <button class="btn-green" onclick="scrollToSection('pricingSection')">Deblochează</button>
+          </div>
+        `;
+      }
+
+      const list = currentDaysMap[activeDayName] || [];
+      let listHtml = `<p style="font-size:0.85rem;color:var(--muted);margin-bottom:8px;">
+        Program: <strong style="color:var(--text);">${splitName}</strong> · Ziua: <strong style="color:var(--green);">${activeDayName}</strong>
+      </p><div class="workout-list">`;
+
+      list.forEach((ex, index) => {
+        listHtml += `
+          <div class="exercise" id="ex-${index}">
+            <div class="exercise-info">
+              <strong>${ex.name}</strong>
+              <small>${ex.sets}</small>
+            </div>
+            <div class="exercise-actions">
+              <button class="btn-explain" onclick="openExplain('${ex.name.replace(/'/g, "\\'")}', '${ex.sets.replace(/'/g, "\\'")}')">Explicație</button>
+              <input type="checkbox" onchange="toggleExercise(${index}, this.checked)" />
+            </div>
+          </div>
+        `;
+      });
+
+      listHtml += `</div>`;
+      container.innerHTML = tabsHtml + lockBannerHtml + listHtml;
+      updateProgress();
+    }
+
+    function selectDay(dayName, splitName, idx) {
+      const paid = isPaidPlan();
+      if (!paid && idx > 0) {
+        scrollToSection("pricingSection");
+        addMessage("Zilele următoare sunt disponibile doar pe abonamentele Pro și Elite AI.", "ai");
+        return;
+      }
+      activeDayName = dayName;
+      renderPlanView(splitName, Object.keys(currentDaysMap), paid);
+    }
+
+    function openExplain(name, sets) {
+      document.getElementById("explainTitle").innerText = name;
+      const guide = EXERCISE_GUIDES[name];
+
+      let html = `
+        <div class="explain-block">
+          <h4>Dozaj & Pauză</h4>
+          <p>${sets}</p>
+        </div>
+      `;
+
+      if (guide) {
+        html += `
+          <div class="explain-block">
+            <h4>Grupe musculare vizate</h4>
+            <p>${guide.focus}</p>
+          </div>
+          <div class="explain-block">
+            <h4>Cum se execută corect</h4>
+            <ol>
+              ${guide.steps.map(s => `<li>${s}</li>`).join("")}
+            </ol>
+          </div>
+          <div class="explain-block">
+            <h4>Greșeli frecvente de evitat</h4>
+            <ul>
+              ${guide.mistakes.map(m => `<li>${m}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="explain-block">
+            <h4>Principii de execuție corectă</h4>
+            <ol>
+              <li>Controlează coborârea (2–3 secunde) în loc să lași greutatea să cadă.</li>
+              <li>Menține spatele neutru și trunchiul încordat pe toată durata mișcării.</li>
+              <li>Oprește seria cu 1–2 repetări în rezervă la început, ca să păstrezi tehnica curată.</li>
+            </ol>
+          </div>
+          <div class="explain-block">
+            <h4>Sfat rapid</h4>
+            <p>Dacă vrei detalii specifice pentru acest exercițiu sau o variantă mai ușoară, întreabă asistentul AI din dreapta.</p>
+          </div>
+        `;
+      }
+
+      document.getElementById("explainBody").innerHTML = html;
+      document.getElementById("explainModal").classList.add("open");
+    }
+
+    function closeExplain() {
+      document.getElementById("explainModal").classList.remove("open");
+    }
+
+    function toggleExercise(index, checked) {
+      const el = document.getElementById(`ex-${index}`);
+      if (checked) el.classList.add("done");
+      else el.classList.remove("done");
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const boxes = document.querySelectorAll('.workout-list input[type="checkbox"]');
+      if (boxes.length === 0) return;
+      const done = Array.from(boxes).filter(b => b.checked).length;
+      const pct = Math.round((done / boxes.length) * 100);
+      document.getElementById("progressVal").innerText = `${pct}%`;
+    }
+
+    function getTodayKey() {
+      return `fitai_ai_count_${new Date().toISOString().slice(0, 10)}`;
+    }
+
+    function canUseAI() {
+      if (isPaidPlan()) return true;
+      const count = parseInt(localStorage.getItem(getTodayKey()) || "0", 10);
+      return count < FREE_DAILY_AI_LIMIT;
+    }
+
+    function incrementAICount() {
+      if (isPaidPlan()) return;
+      const key = getTodayKey();
+      const count = parseInt(localStorage.getItem(key) || "0", 10);
+      localStorage.setItem(key, String(count + 1));
+    }
+
+    function quickAsk(text) {
+      document.getElementById("chatInput").value = text;
+      sendMessage();
+    }
+
+    function addMessage(text, sender) {
+      const messages = document.getElementById("messages");
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.innerText = text;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+      return div;
+    }
+
+    async function callGemini(promptText) {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${API_KEY}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [{ text: promptText }]
+              }
+            ]
+          })
+        }
+      );
+      const data = await response.json();
+      if (data.error) {
+        throw new Error(data.error.message);
+      }
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || "Nu am primit un răspuns.";
+    }
+
+    async function generateAIMealPlan() {
+      const box = document.getElementById("aiMealBox");
+      box.style.display = "block";
+
+      if (!isPaidPlan()) {
+        box.innerText = "Generarea variantelor noi de meniu cu AI este disponibilă pe abonamentele Pro și Elite AI. Ai la dispoziție meniul standard de mai sus.";
+        return;
+      }
+
+      const weight = document.getElementById("weight").value;
+      const height = document.getElementById("height").value;
+      const protein = document.getElementById("mealProtein").innerText;
+      const calories = document.getElementById("mealCalories").innerText;
+
+      box.innerText = "Se generează varianta de meniu prin AI...";
+
+      const prompt = `Ești nutriționist sportiv pentru începători care vor să facă masă musculară de la zero. Creează un meniu pe 1 zi (4 mese) în română, cu alimente accesibile și ușor de preparat, adaptat unui utilizator de ${weight} kg și ${height} cm, cu ținta de ${calories} și circa ${protein} proteină. Fii concis și clar.`;
+
+      try {
+        const reply = await callGemini(prompt);
+        box.innerText = reply;
+      } catch (err) {
+        const plan = FALLBACK_MEAL_PLANS[fallbackMealIndex % FALLBACK_MEAL_PLANS.length];
+        fallbackMealIndex++;
+        box.innerText = `AI-ul este temporar supraîncărcat, așa că îți arăt o variantă de rezervă:\n\n${plan}`;
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMessage(text, "user");
+      input.value = "";
+
+      if (!canUseAI()) {
+        addMessage(`Ai atins limita de ${FREE_DAILY_AI_LIMIT} mesaje AI/zi pentru planul Gratuit. Alege Pro sau Elite AI pentru mesaje nelimitate.`, "ai");
+        return;
+      }
+
+      const loadingMsg = addMessage("Scrie...", "ai");
+
+      const weight = document.getElementById("weight").value;
+      const height = document.getElementById("height").value;
+      const equipment = document.getElementById("equipment").value;
+
+      try {
+        const prompt = `Ești un antrenor personal de fitness prietenos pentru începători care vor să facă mușchi de la zero. Răspunde scurt, clar și practic în română. Datele utilizatorului: ${weight} kg, ${height} cm, echipament: ${equipment}, zi curentă: ${activeDayName || "Ziua 1"}. Întrebarea lui: ${text}`;
+        const reply = await callGemini(prompt);
+        incrementAICount();
+        loadingMsg.innerText = reply;
+      } catch (error) {
+        loadingMsg.innerText = `Eroare la conectarea cu AI-ul: ${error.message}`;
+        console.error(error);
+      }
+
+      const messages = document.getElementById("messages");
+      messages.scrollTop = messages.scrollHeight;
+    }
+  </script>
+</body>
+</html>
