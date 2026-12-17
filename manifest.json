@@ -1,0 +1,11 @@
+{
+  "background_color": "#63054e",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "eduardedi23.github",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "eduardedi23.github",
+  "start_url": "/",
+  "theme_color": "#1ea81d"
+}
